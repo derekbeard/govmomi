@@ -5,7 +5,9 @@
 package types_test
 
 import (
+	"bytes"
 	"context"
+	"encoding/xml"
 	"reflect"
 	"testing"
 
@@ -79,5 +81,49 @@ func TestTypeClusterClusterInitialPlacementActionEx(t *testing.T) {
 	expected = reflect.TypeOf(types.ClusterClusterInitialPlacementActionEx{})
 	if !reflect.DeepEqual(expected, actual) {
 		t.Errorf("Expected: %#v, actual: %#v", expected, actual)
+	}
+}
+
+func TestTypeResourcePoolRuntimeInfoEx(t *testing.T) {
+	fn := types.TypeFunc()
+	actual, ok := fn("ResourcePoolRuntimeInfo")
+	if !ok {
+		t.Fatalf("expected ok for ResourcePoolRuntimeInfo")
+	}
+	expected := reflect.TypeOf(types.ResourcePoolRuntimeInfoEx{})
+	if !reflect.DeepEqual(expected, actual) {
+		t.Errorf("Expected: %#v, actual: %#v", expected, actual)
+	}
+}
+
+func TestResourcePoolRuntimeInfoEx_XMLOmitempty(t *testing.T) {
+	ex := &types.ResourcePoolRuntimeInfoEx{} // VmRp nil
+	b, err := xml.Marshal(ex)
+	if err != nil {
+		t.Fatalf("marshal failed: %v", err)
+	}
+	if bytes.Contains(b, []byte("<vmRp")) {
+		t.Fatalf("vmRp should be omitted when nil")
+	}
+	t.Logf("Marshaled XML: %s", b)
+
+	ex.VmRp = []types.ResourcePoolVmResourceProfileUsage{}
+	b, err = xml.Marshal(ex)
+	if err != nil {
+		t.Fatalf("marshal failed: %v", err)
+	}
+	t.Logf("Marshaled XML (VmRp=[]): %s", b)
+	if bytes.Contains(b, []byte("<vmRp")) {
+		t.Fatalf("vmRp should be omitted for empty slice too")
+	}
+
+	ex.VmRp = []types.ResourcePoolVmResourceProfileUsage{{Id: "p1"}}
+	b, err = xml.Marshal(ex)
+	if err != nil {
+		t.Fatalf("marshal failed: %v", err)
+	}
+	t.Logf("Marshaled XML: %s", b)
+	if !bytes.Contains(b, []byte("<vmRp")) {
+		t.Fatalf("vmRp should appear when set")
 	}
 }
